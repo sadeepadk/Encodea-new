@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Encodea — Software & IT Solutions | Mobile, Web, ERP, POS, LMS</title>
+  <meta name="description" content="Encodea builds mobile apps, desktop apps, modern websites, ERP, POS, and custom IT solutions. We maintain an LMS with a lecture panel and provide continuous IT guidance and support." />
+  <meta property="og:title" content="Encodea — Software & IT Solutions" />
+  <meta property="og:description" content="Mobile, Desktop, Web, ERP, POS, LMS — and continuous IT guidance." />
+  <meta property="og:image" content="./assets/logo.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff4ef',
+              100: '#ffe6db',
+              200: '#ffc5b0',
+              300: '#ff9e7f',
+              400: '#ff724d',
+              500: '#ff4f26',
+              600: '#f03f19',
+              700: '#d23612',
+              800: '#a62a0f',
+              900: '#7a200c',
+              DEFAULT: '#ff4f26'
+            }
+          },
+          boxShadow: { brand: '0 12px 40px -16px rgba(255,79,38,0.45)' },
+          backgroundImage: {
+            grid: 'radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0)',
+          },
+          keyframes: {
+            shine: { '0%': { backgroundPosition: '0% 50%' }, '100%': { backgroundPosition: '200% 50%' } },
+            fadeUp: { from: { opacity: 0, transform: 'translateY(12px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
+            blob: {
+              '0%': { borderRadius: '35% 65% 60% 40% / 40% 35% 65% 60%', transform: 'translate(0,0) scale(1)' },
+              '33%': { borderRadius: '60% 40% 35% 65% / 60% 65% 35% 40%', transform: 'translate(10px,-10px) scale(1.05)' },
+              '66%': { borderRadius: '40% 60% 65% 35% / 35% 40% 60% 65%', transform: 'translate(-14px,6px) scale(0.98)' },
+              '100%': { borderRadius: '35% 65% 60% 40% / 40% 35% 65% 60%', transform: 'translate(0,0) scale(1)' }
+            },
+            ring: { to: { transform: 'rotate(360deg)' } },
+            wipeIn: { from: { clipPath: 'inset(0 0 100% 0)' }, to: { clipPath: 'inset(0 0 0 0)' } }
+          },
+          animation: {
+            shine: 'shine 3s linear infinite',
+            fadeUp: 'fadeUp .6s ease-out forwards',
+            blob: 'blob 18s ease-in-out infinite',
+            ring: 'ring 1.2s linear infinite',
+            wipeIn: 'wipeIn .8s ease-out forwards'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    .backdrop-blur-8 { backdrop-filter: blur(8px); }
+    .will-transform { will-change: transform; }
+    /* Preloader hide transition */
+    #preloader.hide { opacity: 0; transform: scale(.985); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
+
+    /* 3D canvas layering in hero */
+    #hero3dWrap { position:absolute; inset:0; pointer-events:none; }
+    #hero3dCanvas { width:100%; height:100%; display:block; }
+
+    /* Portfolio tilt glare */
+    .tilt-card { transform-style: preserve-3d; }
+    .tilt-card::after {
+      content:'';
+      position:absolute; inset:0; pointer-events:none;
+      background: radial-gradient(400px 200px at var(--mx,50%) var(--my,50%), rgba(255,255,255,.28), transparent 40%);
+      opacity: 0; transition: opacity .25s ease;
+    }
+    .tilt-card:hover::after { opacity: .6; }
+
+    /* View Transitions tuning for portfolio container */
+    ::view-transition-old(portfolio), ::view-transition-new(portfolio) { animation-duration: .45s; }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Encodea",
+    "url": "https://your-domain.com",
+    "logo": "https://your-domain.com/assets/logo.png",
+    "description": "Software and IT solutions: mobile apps, desktop apps, modern websites, ERP, POS, LMS, and continuous IT guidance.",
+    "sameAs": []
+  }
+  </script>
+</head>
+
+<body class="bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-100">
+  <!-- Scroll progress bar -->
+  <div class="fixed top-0 left-0 h-1 bg-gradient-to-r from-brand-500 via-orange-500 to-amber-500 z-[70]" id="progressBar" style="width:0;"></div>
+
+  <!-- Preloader -->
+  <div id="preloader" class="fixed inset-0 z-[80] grid place-items-center bg-white dark:bg-slate-950">
+    <div class="relative">
+      <div class="absolute inset-[-10px] rounded-full border-4 border-transparent border-t-4 border-t-brand-500 animate-ring"></div>
+      <img src="./assets/logo.png" alt="Encodea logo" class="h-16 w-16 object-contain" />
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-slate-200/60 dark:border-white/10 bg-white/80 dark:bg-slate-950/70 backdrop-blur-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between">
+        <a href="#" class="group flex items-center gap-3">
+          <img src="./assets/logo.png" alt="Encodea logo" class="h-9 w-9 object-contain rounded-full ring-1 ring-black/5 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 will-transform" />
+          <span class="text-lg font-semibold tracking-tight">
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-500 via-orange-500 to-amber-500 bg-[length:200%_100%] animate-shine">Encodea</span>
+          </span>
+        </a>
+
+        <nav id="mainNav" class="hidden md:flex items-center gap-8 text-sm relative">
+          <a href="#services" class="nav-link hover:text-brand-600">Services</a>
+          <a href="#lms" class="nav-link hover:text-brand-600">LMS</a>
+          <a href="#portfolio" class="nav-link hover:text-brand-600">Portfolio</a>
+          <a href="#process" class="nav-link hover:text-brand-600">Process</a>
+          <a href="#contact" class="nav-link hover:text-brand-600">Contact</a>
+          <span id="navIndicator" class="absolute -bottom-1 h-[2px] rounded bg-gradient-to-r from-brand-500 via-orange-500 to-amber-500 transition-all duration-300" style="left:0;width:0;"></span>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button id="themeToggle" class="p-2 rounded-lg border border-slate-200/60 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Toggle theme">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden dark:inline" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+          </button>
+          <a href="#contact" data-magnetic class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white shadow-brand transition will-transform">
+            Get a Quote
+          </a>
+          <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg border border-slate-200/60 dark:border-white/10" aria-label="Open menu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="md:hidden hidden border-t border-slate-200/60 dark:border-white/10 bg-white/90 dark:bg-slate-950/80 backdrop-blur-8">
+      <nav class="px-4 py-3 flex flex-col gap-2">
+        <a href="#services" class="py-2">Services</a>
+        <a href="#lms" class="py-2">LMS</a>
+        <a href="#portfolio" class="py-2">Portfolio</a>
+        <a href="#process" class="py-2">Process</a>
+        <a href="#contact" class="py-2">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="pt-28 md:pt-32 pb-16 relative overflow-hidden">
+    <!-- Grid background -->
+    <div class="absolute inset-0 -z-10 bg-grid bg-[size:22px_22px] dark:opacity-20"></div>
+
+    <!-- 3D Canvas -->
+    <div id="hero3dWrap" class="-z-[5]">
+      <canvas id="hero3dCanvas"></canvas>
+    </div>
+
+    <!-- Soft gradient blobs (fallback layering for low GPU/reduced motion) -->
+    <div class="absolute -top-28 -right-28 w-[36rem] h-[36rem] bg-gradient-to-br from-brand-500/20 via-orange-400/15 to-transparent blur-3xl rounded-full animate-blob -z-[6]"></div>
+    <div class="absolute -bottom-24 -left-24 w-[28rem] h-[28rem] bg-gradient-to-tr from-amber-400/15 via-orange-400/10 to-transparent blur-3xl rounded-full animate-blob -z-[6]"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-600/30 text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-600/10 mb-5 animate-fadeUp">
+            <span class="h-2 w-2 rounded-full bg-brand-600"></span>
+            Software & IT Solutions
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-500 via-orange-500 to-amber-500 bg-[length:200%_100%] animate-shine">
+              We build mobile, desktop, modern web, ERP, POS — and custom IT solutions
+            </span>
+          </h1>
+
+          <p class="mt-5 text-lg text-slate-600 dark:text-slate-300 animate-fadeUp" style="animation-delay:.12s">
+            Encodea designs, develops, and supports end‑to‑end software. We also run an LMS platform for students with our lecture panel — and we solve IT problems with continuous guidance.
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3 animate-fadeUp" style="animation-delay:.2s">
+            <a href="#contact" data-magnetic class="inline-flex items-center px-5 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white shadow-brand transition will-transform">Start a Project</a>
+            <a href="#portfolio" data-magnetic class="inline-flex items-center px-5 py-3 rounded-lg border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition will-transform">Explore Portfolio</a>
+          </div>
+
+          <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+            <div>
+              <div class="text-2xl font-bold"><span class="counter" data-to="50" data-suffix="+">0</span></div>
+              <div class="text-sm text-slate-600 dark:text-slate-400">Projects</div>
+            </div>
+            <div>
+              <div class="text-2xl font-bold"><span class="counter" data-to="25" data-suffix="+">0</span></div>
+              <div class="text-sm text-slate-600 dark:text-slate-400">Clients</div>
+            </div>
+            <div>
+              <div class="text-2xl font-bold"><span class="counter" data-to="99.9" data-suffix="%">0</span></div>
+              <div class="text-sm text-slate-600 dark:text-slate-400">Uptime</div>
+            </div>
+            <div>
+              <div class="text-2xl font-bold"><span class="counter" data-to="24" data-suffix="/7">0</span></div>
+              <div class="text-sm text-slate-600 dark:text-slate-400">Support</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 animate-fadeUp" style="animation-delay:.16s">
+          <div class="relative p-6 sm:p-8 rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/5 shadow-sm will-transform">
+            <div class="absolute -top-12 -right-8 opacity-10">
+              <img src="./assets/logo.png" alt="Encodea watermark" class="w-40 h-40 object-contain" />
+            </div>
+            <div class="flex items-center gap-4">
+              <img src="./assets/logo.png" alt="Encodea logo" class="h-14 w-14 object-contain rounded-lg ring-1 ring-black/5" />
+              <div>
+                <div class="text-xl font-bold">Encodea</div>
+                <div class="text-slate-500 dark:text-slate-400 text-sm">Build • Launch • Support</div>
+              </div>
+            </div>
+            <ul class="mt-6 space-y-3 text-sm">
+              <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>Mobile & Desktop Applications</li>
+              <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>Modern Websites & Web Apps</li>
+              <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>ERP & POS Systems</li>
+              <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>LMS Platform with Lecture Panel</li>
+              <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>Continuous IT Guidance & Support</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="py-16 md:py-20 border-t border-slate-200/70 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between flex-wrap gap-4">
+        <div>
+          <h2 class="text-3xl font-bold">Services</h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-2">From idea to support — full‑cycle delivery.</p>
+        </div>
+        <a href="#contact" data-magnetic class="inline-flex items-center px-4 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition will-transform">Talk to us</a>
+      </div>
+
+      <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="rounded-xl border border-slate-200/70 dark:border-white/10 p-6 bg-white/60 dark:bg-white/[0.04] hover:-translate-y-1 transition will-transform">
+          <div class="h-10 w-10 rounded-lg bg-brand-600/10 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a2 2 0 0 1 2 2v16l-7-3-7 3V4a2 2 0 0 1 2-2Z"/></svg>
+          </div>
+          <h3 class="font-semibold">Mobile Applications</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">iOS, Android, cross‑platform — performant and scalable.</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200/70 dark:border-white/10 p-6 bg-white/60 dark:bg-white/[0.04] hover:-translate-y-1 transition will-transform">
+          <div class="h-10 w-10 rounded-lg bg-brand-600/10 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v12H4z"/><path d="M2 20h20v2H2z"/></svg>
+          </div>
+          <h3 class="font-semibold">Desktop Applications</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Windows, macOS, Linux — native or cross‑platform.</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200/70 dark:border-white/10 p-6 bg-white/60 dark:bg-white/[0.04] hover:-translate-y-1 transition will-transform">
+          <div class="h-10 w-10 rounded-lg bg-brand-600/10 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v14H3z"/><path d="M8 20h8v2H8z"/></svg>
+          </div>
+          <h3 class="font-semibold">Modern Websites</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Fast, SEO‑ready, responsive web experiences.</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200/70 dark:border-white/10 p-6 bg-white/60 dark:bg-white/[0.04] hover:-translate-y-1 transition will-transform">
+          <div class="h-10 w-10 rounded-lg bg-brand-600/10 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v6H4z"/><path d="M4 14h7v6H4z"/><path d="M13 14h7v6h-7z"/></svg>
+          </div>
+          <h3 class="font-semibold">ERP Systems</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Integrated operations: finance, HR, inventory, and more.</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200/70 dark:border-white/10 p-6 bg-white/60 dark:bg-white/[0.04] hover:-translate-y-1 transition will-transform">
+          <div class="h-10 w-10 rounded-lg bg-brand-600/10 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h14v4H5z"/><path d="M5 12h14v6H5z"/></svg>
+          </div>
+          <h3 class="font-semibold">POS Systems</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Retail, F&B, services — robust and easy to use.</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200/70 dark:border-white/10 p-6 bg-white/60 dark:bg-white/[0.04] hover:-translate-y-1 transition will-transform">
+          <div class="h-10 w-10 rounded-lg bg-brand-600/10 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z"/></svg>
+          </div>
+          <h3 class="font-semibold">IT Solutions & Support</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">We diagnose and solve any IT problems, continuously.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LMS -->
+  <section id="lms" class="py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-10 items-center">
+        <div>
+          <h2 class="text-3xl font-bold">LMS Platform for Students</h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-3">
+            Our LMS provides structured learning with a dedicated lecture panel, progress tracking, quizzes, assignments, and certificates.
+          </p>
+          <ul class="mt-6 space-y-3 text-sm">
+            <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>Lecture panel with live and recorded sessions</li>
+            <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>Course roadmaps, progress, and analytics</li>
+            <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>Quizzes, assignments, and discussion boards</li>
+            <li class="flex items-start gap-3"><span class="mt-1 h-2 w-2 rounded-full bg-brand-600"></span>Certificates and integrations</li>
+          </ul>
+          <div class="mt-6">
+            <a href="#contact" data-magnetic class="inline-flex items-center px-5 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white shadow-brand transition will-transform">Ask about LMS</a>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] p-6 will-transform hover:-translate-y-1 transition">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-gradient-to-br from-brand-500/15 to-orange-400/10">
+                <div class="text-3xl font-bold">10k+</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Lessons streamed</div>
+              </div>
+              <div class="p-4 rounded-xl bg-gradient-to-br from-orange-400/15 to-amber-400/10">
+                <div class="text-3xl font-bold">95%</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Completion rate</div>
+              </div>
+              <div class="p-4 rounded-xl bg-gradient-to-br from-amber-400/15 to-brand-500/10">
+                <div class="text-3xl font-bold">4.8/5</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Avg. rating</div>
+              </div>
+              <div class="p-4 rounded-xl bg-gradient-to-br from-brand-500/15 to-orange-400/10">
+                <div class="text-3xl font-bold">100%</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Secure & private</div>
+              </div>
+            </div>
+            <div class="mt-4 text-xs text-slate-500 dark:text-slate-400">Numbers for illustration — customize with your real stats.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio -->
+  <section id="portfolio" class="py-16 md:py-20 border-t border-slate-200/70 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-3xl font-bold">Portfolio (Profitilo)</h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-2">A glimpse of projects across industries and stacks.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="searchInput" type="text" placeholder="Search…" class="px-3 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/[0.06] text-sm" />
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2">
+        <button data-filter="All" class="filter-chip active px-4 py-2 rounded-full text-sm border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">All</button>
+        <button data-filter="Mobile" class="filter-chip px-4 py-2 rounded-full text-sm border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">Mobile</button>
+        <button data-filter="Web" class="filter-chip px-4 py-2 rounded-full text-sm border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">Web</button>
+        <button data-filter="ERP" class="filter-chip px-4 py-2 rounded-full text-sm border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">ERP</button>
+        <button data-filter="POS" class="filter-chip px-4 py-2 rounded-full text-sm border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">POS</button>
+        <button data-filter="LMS" class="filter-chip px-4 py-2 rounded-full text-sm border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">LMS</button>
+      </div>
+
+      <div id="portfolioGrid" class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section id="process" class="py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl font-bold">How we work</h2>
+      <div class="mt-10 grid md:grid-cols-5 gap-6">
+        <div class="p-5 rounded-xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] will-transform hover:-translate-y-1 transition">
+          <div class="text-xs text-slate-500">Step 01</div>
+          <div class="font-semibold mt-1">Discover</div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Requirements, goals, and constraints.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] will-transform hover:-translate-y-1 transition">
+          <div class="text-xs text-slate-500">Step 02</div>
+          <div class="font-semibold mt-1">Design</div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">UX, UI, architecture, and roadmap.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] will-transform hover:-translate-y-1 transition">
+          <div class="text-xs text-slate-500">Step 03</div>
+          <div class="font-semibold mt-1">Develop</div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Agile sprints, testing, and QA.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] will-transform hover:-translate-y-1 transition">
+          <div class="text-xs text-slate-500">Step 04</div>
+          <div class="font-semibold mt-1">Deploy</div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">CI/CD, monitoring, observability.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] will-transform hover:-translate-y-1 transition">
+          <div class="text-xs text-slate-500">Step 05</div>
+          <div class="font-semibold mt-1">Support</div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Continuous guidance and improvements.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="py-16 md:py-20 border-t border-slate-200/70 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-10">
+        <div>
+          <h2 class="text-3xl font-bold">Let’s build something</h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-2">Tell us about your project or IT problem. We’ll reply quickly.</p>
+          <div class="mt-6 space-y-3 text-sm">
+            <div class="flex items-center gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-brand-600" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5h20L12 13 2 5z"/><path d="M2 7v12h20V7l-10 8L2 7z"/></svg>
+              <a id="emailLink" href="mailto:contact@encodea.dev" class="hover:underline">contact@encodea.dev</a>
+              <button id="copyEmailBtn" class="px-2 py-1 text-xs rounded border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10">Copy</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-brand-600" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.8-.4 1.2-.2 1 .4 2 .6 3.1.6.7 0 1.3.6 1.3 1.3V20c0 .7-.6 1.3-1.3 1.3C9.8 21.3 2.7 14.2 2.7 5.3 2.7 4.6 3.3 4 4 4h2.9c.7 0 1.3.6 1.3 1.3 0 1.1.2 2.1.6 3.1.1.4 0 .9-.3 1.2l-1.9 2.2z"/></svg>
+              <span>+1 (000) 123‑4567</span>
+            </div>
+          </div>
+          <div class="mt-6 text-xs text-slate-500 dark:text-slate-400">Replace with your real contact info.</div>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/[0.04]">
+          <form id="contactForm" class="space-y-4" onsubmit="return false;">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-sm">Name</label>
+                <input name="name" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/[0.06]" />
+              </div>
+              <div>
+                <label class="text-sm">Email</label>
+                <input name="email" type="email" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/[0.06]" />
+              </div>
+            </div>
+            <div>
+              <label class="text-sm">Company (optional)</label>
+              <input name="company" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/[0.06]" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-sm">Project Type</label>
+                <select name="type" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/[0.06]">
+                  <option>Mobile App</option>
+                  <option>Desktop App</option>
+                  <option>Website</option>
+                  <option>ERP</option>
+                  <option>POS</option>
+                  <option>LMS</option>
+                  <option>IT Support</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm">Budget</label>
+                <select name="budget" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/[0.06]">
+                  <option>Undisclosed</option>
+                  <option>$1k–$5k</option>
+                  <option>$5k–$15k</option>
+                  <option>$15k–$50k</option>
+                  <option>$50k+</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-sm">Message</label>
+              <textarea name="message" rows="4" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-white/[0.06]" placeholder="Tell us about your goals, timeline, and any reference links…"></textarea>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="submitBtn" data-magnetic class="inline-flex items-center px-5 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white shadow-brand transition will-transform">Send message</button>
+              <span id="formStatus" class="text-sm text-slate-600 dark:text-slate-300"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-10 border-t border-slate-200/70 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <img src="./assets/logo.png" alt="Encodea logo" class="h-9 w-9 object-contain rounded-full ring-1 ring-black/5" />
+          <div>
+            <div class="font-semibold">Encodea</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Build • Launch • Support</div>
+          </div>
+        </div>
+        <div class="text-sm text-slate-500 dark:text-slate-400">
+          © <span id="year"></span> Encodea. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts (UI + Portfolio) -->
+  <script>
+    const root = document.documentElement;
+
+    // Theme toggle with persistence
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      root.classList.add('dark');
+    }
+    themeToggle?.addEventListener('click', () => {
+      root.classList.toggle('dark');
+      localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Mobile menu
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileBtn?.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Copy email
+    const email = 'contact@encodea.dev';
+    document.getElementById('copyEmailBtn')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        const btn = document.getElementById('copyEmailBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = 'Copy'), 1200);
+      } catch (e) {}
+    });
+
+    // Preloader
+    const preloader = document.getElementById('preloader');
+    window.addEventListener('load', () => {
+      setTimeout(() => preloader.classList.add('hide'), 250);
+      setTimeout(() => preloader.remove(), 900);
+      const hero = document.querySelector('section');
+      hero?.classList.add('animate-wipeIn');
+    });
+
+    // Scroll progress
+    const progressBar = document.getElementById('progressBar');
+    function updateProgress() {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      progressBar.style.width = `${(doc.scrollTop / max) * 100}%`;
+    }
+    document.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // Magnetic buttons
+    document.querySelectorAll('[data-magnetic]').forEach(el => {
+      const strength = 12;
+      let raf;
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        const relX = e.clientX - r.left - r.width / 2;
+        const relY = e.clientY - r.top - r.height / 2;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          el.style.transform = `translate(${(relX / r.width) * strength}px, ${(relY / r.height) * strength}px)`;
+        });
+      });
+      const reset = () => { el.style.transform = ''; };
+      el.addEventListener('mouseleave', reset);
+      el.addEventListener('blur', reset);
+    });
+
+    // Counter-up
+    function animateCounter(el) {
+      const to = parseFloat(el.dataset.to);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1200;
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const value = to % 1 === 0 ? Math.round(to * p) : (to * p).toFixed(1);
+        el.textContent = value + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    document.querySelectorAll('.counter').forEach(el => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) { animateCounter(el); observer.disconnect(); }
+      }, { threshold: .6 });
+      observer.observe(el);
+    });
+
+    // Portfolio data + render
+    const projects = [
+      { id: 'retail-pos-suite', title: 'Retail POS Suite', category: 'POS', desc: 'Multi-store sales, inventory, invoices', year: 2024, color: 'from-brand-500/15 to-orange-400/10' },
+      { id: 'eduflow-lms', title: 'EduFlow LMS', category: 'LMS', desc: 'Courses, quizzes, certificates', year: 2024, color: 'from-orange-400/15 to-amber-400/10' },
+      { id: 'nova-mobile-banking', title: 'Nova Mobile Banking', category: 'Mobile', desc: 'Secure mobile banking app', year: 2023, color: 'from-amber-400/15 to-brand-500/10' },
+      { id: 'fieldops-desktop', title: 'FieldOps Desktop', category: 'Desktop', desc: 'Cross-platform desktop app', year: 2023, color: 'from-brand-500/15 to-orange-400/10' },
+      { id: 'shopfront-web', title: 'Shopfront Web', category: 'Web', desc: 'Next-gen ecommerce website', year: 2024, color: 'from-orange-400/15 to-amber-400/10' },
+      { id: 'insight-erp', title: 'Insight ERP', category: 'ERP', desc: 'Finance, HR, inventory integration', year: 2022, color: 'from-amber-400/15 to-brand-500/10' },
+      { id: 'campusconnect', title: 'CampusConnect', category: 'Web', desc: 'University portal and CMS', year: 2023, color: 'from-brand-500/15 to-orange-400/10' },
+      { id: 'quickserve-pos', title: 'QuickServe POS Lite', category: 'POS', desc: 'F&B order taking & KOT', year: 2022, color: 'from-orange-400/15 to-amber-400/10' },
+      { id: 'learnpro-lms-mobile', title: 'LearnPro LMS Mobile', category: 'Mobile', desc: 'Learning on-the-go', year: 2024, color: 'from-amber-400/15 to-brand-500/10' },
+      { id: 'erp-analytics', title: 'ERP Analytics', category: 'ERP', desc: 'Dashboards & insights', year: 2024, color: 'from-brand-500/15 to-orange-400/10' }
+    ];
+
+    const portfolioGrid = document.getElementById('portfolioGrid');
+    function cardTemplate(p) {
+      return `
+        <article class="tilt-card relative rounded-xl border border-slate-200/70 dark:border-white/10 overflow-hidden bg-white/60 dark:bg-white/[0.04]" style="view-transition-name: card-${p.id}">
+          <div class="h-32 bg-gradient-to-br ${p.color} relative">
+            <div class="absolute top-3 left-3 px-2 py-1 rounded-md text-xs bg-white/80 dark:bg-black/30 border border-slate-200/70 dark:border-white/10">${p.category}</div>
+            <div class="absolute bottom-3 right-3 text-xs text-slate-700/70 dark:text-slate-200/70">${p.year}</div>
+          </div>
+          <div class="p-5">
+            <h3 class="font-semibold">${p.title}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">${p.desc}</p>
+            <div class="mt-4 flex items-center justify-between">
+              <button class="text-sm text-brand-600 hover:text-brand-700 transition">View details</button>
+              <button class="text-sm px-3 py-1 rounded-lg border border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">Demo</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+    function attachTilt(card) {
+      const max = 12;
+      const enter = () => card.style.transition = 'transform 120ms ease';
+      const leave = () => { card.style.transition = 'transform 220ms ease'; card.style.transform = ''; card.style.removeProperty('--mx'); card.style.removeProperty('--my'); };
+      card.addEventListener('mouseenter', enter);
+      card.addEventListener('mouseleave', leave);
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg) translateZ(0)`;
+        card.style.setProperty('--mx', `${(px + .5) * 100}%`);
+        card.style.setProperty('--my', `${(py + .5) * 100}%`);
+      }, { passive: true });
+    }
+    function renderPortfolio(list) {
+      portfolioGrid.innerHTML = list.map(cardTemplate).join('');
+      portfolioGrid.style.viewTransitionName = 'portfolio';
+      portfolioGrid.querySelectorAll('.tilt-card').forEach(attachTilt);
+    }
+    renderPortfolio(projects);
+
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const searchInput = document.getElementById('searchInput');
+    let currentFilter = 'All';
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function applyPortfolio() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const filtered = projects.filter(p =>
+        (currentFilter === 'All' || p.category === currentFilter) &&
+        (!q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+      );
+      if (document.startViewTransition && !prefersReduced) {
+        document.startViewTransition(() => renderPortfolio(filtered));
+      } else {
+        renderPortfolio(filtered);
+      }
+    }
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach(c => c.classList.remove('bg-slate-100', 'dark:bg-white/10'));
+        chip.classList.add('bg-slate-100', 'dark:bg-white/10');
+        currentFilter = chip.getAttribute('data-filter');
+        applyPortfolio();
+      });
+    });
+    searchInput.addEventListener('input', applyPortfolio);
+  </script>
+
+  <!-- 3D Hero Scene (Three.js) -->
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const canvas = document.getElementById('hero3dCanvas');
+    const wrap = document.getElementById('hero3dWrap');
+
+    // Skip WebGL if reduced motion
+    if (!window.prefersReduced && canvas) {
+      let w = wrap.clientWidth, h = wrap.clientHeight;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w, h, false);
+
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 0.6, 6);
+      scene.add(camera);
+
+      // Lights
+      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+      const key = new THREE.DirectionalLight(0xff7a45, 0.9); key.position.set(3, 3, 4);
+      const rim = new THREE.DirectionalLight(0xffb347, 0.6); rim.position.set(-3, 1, -3);
+      scene.add(ambient, key, rim);
+
+      // Coin with logo texture
+      const loader = new THREE.TextureLoader();
+      const logoTex = loader.load('./assets/logo.png', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); });
+      const logoTexFlip = loader.load('./assets/logo.png', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.center.set(0.5,0.5); t.rotation = Math.PI; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); });
+
+      const geo = new THREE.CylinderGeometry(2.1, 2.1, 0.25, 96, 1, false);
+      // Material order for Cylinder: [sides, top, bottom]
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0x2f2f2f, metalness: 0.85, roughness: 0.45 });
+      const topMat  = new THREE.MeshStandardMaterial({ map: logoTex, metalness: 0.7, roughness: 0.4 });
+      const botMat  = new THREE.MeshStandardMaterial({ map: logoTexFlip, metalness: 0.7, roughness: 0.4 });
+      const coin = new THREE.Mesh(geo, [sideMat, topMat, botMat]);
+      coin.rotation.x = Math.PI * 0.08;
+      scene.add(coin);
+
+      // Subtle particle field
+      const count = 1200;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        const r = 7 + Math.random() * 6;         // radius
+        const a = Math.random() * Math.PI * 2;   // angle
+        const y = (Math.random() - 0.5) * 4;     // height
+        positions[i3 + 0] = Math.cos(a) * r;
+        positions[i3 + 1] = y;
+        positions[i3 + 2] = Math.sin(a) * r;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xff724d, size: 0.035, sizeAttenuation: true, transparent: true, opacity: 0.65 });
+      const points = new THREE.Points(pGeo, pMat);
+      scene.add(points);
+
+      // Resize handling
+      function onResize() {
+        w = wrap.clientWidth; h = wrap.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      new ResizeObserver(onResize).observe(wrap);
+
+      // Interaction (mouse tilt)
+      let targetRX = coin.rotation.x, targetRY = coin.rotation.y;
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / window.innerWidth) - 0.5;
+        const ny = (e.clientY / window.innerHeight) - 0.5;
+        targetRY = nx * 0.6;
+        targetRX = 0.2 + (-ny) * 0.4;
+      }, { passive: true });
+
+      // Pause rendering when hero is offscreen
+      let running = true;
+      const heroSection = wrap.closest('section');
+      const io = new IntersectionObserver(([entry]) => { running = entry.isIntersecting; }, { threshold: 0.05 });
+      io.observe(heroSection);
+
+      // Animate
+      let t = 0;
+      function tick() {
+        if (running) {
+          t += 0.008;
+          // Coin spin + eased tilt
+          coin.rotation.y += 0.01;
+          coin.rotation.x += (targetRX - coin.rotation.x) * 0.06;
+          coin.rotation.y += (targetRY - coin.rotation.y) * 0.04;
+
+          // Gently breathe the particle ring
+          const pos = pGeo.attributes.position;
+          for (let i = 0; i < count; i++) {
+            const i3 = i * 3;
+            const x = pos.array[i3 + 0];
+            const z = pos.array[i3 + 2];
+            const r = Math.sqrt(x*x + z*z);
+            const k = Math.sin(t + r * 0.12) * 0.02;
+            pos.array[i3 + 1] += k; // tiny vertical shimmer
+          }
+          pos.needsUpdate = true;
+
+          renderer.setClearColor(0x000000, 0); // transparent
+          renderer.render(scene, camera);
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>
